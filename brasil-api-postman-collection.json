@@ -1,0 +1,892 @@
+{
+  "info": {
+    "name": "Brasil API",
+    "description": "Acesso programático de informações é algo fundamental na comunicação entre sistemas, mas, para nossa surpresa, uma informação tão útil e pública quanto um CEP não consegue ser acessada diretamente por um navegador por conta da API dos Correios não possuir CORS habilitado.\nDado a isso, este projeto experimental tem como objetivo centralizar e disponibilizar endpoints modernos com baixíssima latência utilizando tecnologias como Vercel Smart CDN responsável por fazer o cache das informações em atualmente 23 regiões distribuídas ao longo do mundo (incluindo Brasil).\n\nRecursos disponíveis:\n- CEP\n- DDD\n- Bank\n- CNPJ\n- IBGE\n- Feriados Nacionais\n- Tabela FIPE\n- ISBN\n- Registros de domínio br\n- Taxas",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://brasilapi.com.br/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "BANKS",
+      "description": "Informações sobre sistema bancário",
+      "item": [
+        {
+          "name": "Listar todos os bancos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/banks/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["banks", "v1"]
+            },
+            "description": "Retorna informações de todos os bancos do Brasil"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/banks/v1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["banks", "v1"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"ispb\": \"00000000\",\n    \"name\": \"BCO DO BRASIL S.A.\",\n    \"code\": 1,\n    \"fullName\": \"Banco do Brasil S.A.\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Buscar banco por código",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/banks/v1/:code",
+              "host": ["{{baseUrl}}"],
+              "path": ["banks", "v1", ":code"],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "1",
+                  "description": "O código do banco"
+                }
+              ]
+            },
+            "description": "Busca as informações de um banco a partir de um código"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CAMBIO",
+      "description": "Informações referentes ao Cambio",
+      "item": [
+        {
+          "name": "Listar moedas disponíveis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cambio/v1/moedas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cambio", "v1", "moedas"]
+            },
+            "description": "Retorna a lista de moedas que podem ser usadas como parâmetros para este conjunto de dados."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar cotação de moeda",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cambio/v1/cotacao/:moeda/:data",
+              "host": ["{{baseUrl}}"],
+              "path": ["cambio", "v1", "cotacao", ":moeda", ":data"],
+              "variable": [
+                {
+                  "key": "moeda",
+                  "value": "USD",
+                  "description": "A moeda alvo desejada (AUD, CAD, CHF, DKK, EUR, GBP, JPY, SEK, USD)"
+                },
+                {
+                  "key": "data",
+                  "value": "2025-02-13",
+                  "description": "A data desejada, formato: YYYY-MM-DD"
+                }
+              ]
+            },
+            "description": "Busca pelo câmbio do Real com outra moeda, em uma data específica. Para finais de semana e feriados, a data retornada será o último dia útil disponível."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CEP",
+      "description": "Informações referentes a CEPs",
+      "item": [
+        {
+          "name": "Buscar CEP",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cep/v1/:cep",
+              "host": ["{{baseUrl}}"],
+              "path": ["cep", "v1", ":cep"],
+              "variable": [
+                {
+                  "key": "cep",
+                  "value": "89010025",
+                  "description": "CEP de 8 dígitos"
+                }
+              ]
+            },
+            "description": "Busca por CEP com múltiplos providers de fallback. A busca utiliza como fonte principal o OpenCep, caso não encontre o CEP é buscado em diversos outros providers."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cep/v1/89010025",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["cep", "v1", "89010025"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"cep\": \"89010025\",\n  \"state\": \"SC\",\n  \"city\": \"Blumenau\",\n  \"neighborhood\": \"Centro\",\n  \"street\": \"Rua Doutor Luiz de Freitas Melro\",\n  \"service\": \"viacep\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CEP V2",
+      "description": "Versão 2 do serviço de busca por CEP com coordenadas geográficas",
+      "item": [
+        {
+          "name": "Buscar CEP V2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cep/v2/:cep",
+              "host": ["{{baseUrl}}"],
+              "path": ["cep", "v2", ":cep"],
+              "variable": [
+                {
+                  "key": "cep",
+                  "value": "89010025",
+                  "description": "CEP de 8 dígitos"
+                }
+              ]
+            },
+            "description": "Versão 2 do serviço de busca por CEP com múltiplos providers de fallback e coordenadas geográficas."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CNPJ",
+      "description": "Busca dados de empresas por CNPJ",
+      "item": [
+        {
+          "name": "Buscar empresa por CNPJ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cnpj/v1/:cnpj",
+              "host": ["{{baseUrl}}"],
+              "path": ["cnpj", "v1", ":cnpj"],
+              "variable": [
+                {
+                  "key": "cnpj",
+                  "value": "19131243000197",
+                  "description": "CNPJ da empresa"
+                }
+              ]
+            },
+            "description": "Busca por CNPJ na API Minha Receita."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Corretoras",
+      "description": "Informações referentes a Corretoras ativas listadas na CVM",
+      "item": [
+        {
+          "name": "Listar todas as corretoras",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cvm/corretoras/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["cvm", "corretoras", "v1"]
+            },
+            "description": "Retorna as corretoras nos arquivos da CVM."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar corretora por CNPJ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cvm/corretoras/v1/:cnpj",
+              "host": ["{{baseUrl}}"],
+              "path": ["cvm", "corretoras", "v1", ":cnpj"],
+              "variable": [
+                {
+                  "key": "cnpj",
+                  "value": "02332886000104",
+                  "description": "CNPJ da corretora"
+                }
+              ]
+            },
+            "description": "Busca por corretoras nos arquivos da CVM."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CPTEC",
+      "description": "Abstração e normalização de dados provenientes da CPTEC. Fonte oficial: CPTEC/INPE",
+      "item": [
+        {
+          "name": "Listar todas as cidades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cptec/v1/cidade",
+              "host": ["{{baseUrl}}"],
+              "path": ["cptec", "v1", "cidade"]
+            },
+            "description": "Retorna listagem com todas as cidades junto a seus respectivos códigos presentes nos serviços da CPTEC."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar cidades por nome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cptec/v1/cidade/:cityName",
+              "host": ["{{baseUrl}}"],
+              "path": ["cptec", "v1", "cidade", ":cityName"],
+              "variable": [
+                {
+                  "key": "cityName",
+                  "value": "São Paulo",
+                  "description": "Nome ou parte do nome da cidade"
+                }
+              ]
+            },
+            "description": "Retorna listagem com todas as cidades correspondentes ao termo pesquisado."
+          },
+          "response": []
+        },
+        {
+          "name": "Condições atuais nas capitais",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cptec/v1/clima/capital",
+              "host": ["{{baseUrl}}"],
+              "path": ["cptec", "v1", "clima", "capital"]
+            },
+            "description": "Retorna condições meteorológicas atuais nas capitais do país, com base nas estações de solo de seu aeroporto."
+          },
+          "response": []
+        },
+        {
+          "name": "Condições atuais no aeroporto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cptec/v1/clima/aeroporto/:icaoCode",
+              "host": ["{{baseUrl}}"],
+              "path": ["cptec", "v1", "clima", "aeroporto", ":icaoCode"],
+              "variable": [
+                {
+                  "key": "icaoCode",
+                  "value": "SBGR",
+                  "description": "Código ICAO (4 dígitos) do aeroporto"
+                }
+              ]
+            },
+            "description": "Retorna condições meteorológicas atuais no aeroporto solicitado."
+          },
+          "response": []
+        },
+        {
+          "name": "Previsão meteorológica (1 dia)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cptec/v1/clima/previsao/:cityCode",
+              "host": ["{{baseUrl}}"],
+              "path": ["cptec", "v1", "clima", "previsao", ":cityCode"],
+              "variable": [
+                {
+                  "key": "cityCode",
+                  "value": "999",
+                  "description": "Código da cidade fornecido pelo endpoint /cidade"
+                }
+              ]
+            },
+            "description": "Retorna previsão meteorológica para 1 dia na cidade informada."
+          },
+          "response": []
+        },
+        {
+          "name": "Previsão meteorológica (até 6 dias)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cptec/v1/clima/previsao/:cityCode/:days",
+              "host": ["{{baseUrl}}"],
+              "path": ["cptec", "v1", "clima", "previsao", ":cityCode", ":days"],
+              "variable": [
+                {
+                  "key": "cityCode",
+                  "value": "999",
+                  "description": "Código da cidade"
+                },
+                {
+                  "key": "days",
+                  "value": "5",
+                  "description": "Quantidade de dias (1-6)"
+                }
+              ]
+            },
+            "description": "Retorna a previsão meteorológica para a cidade informada para um período de 1 até 6 dias."
+          },
+          "response": []
+        },
+        {
+          "name": "Previsão oceânica (1 dia)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cptec/v1/ondas/:cityCode",
+              "host": ["{{baseUrl}}"],
+              "path": ["cptec", "v1", "ondas", ":cityCode"],
+              "variable": [
+                {
+                  "key": "cityCode",
+                  "value": "241",
+                  "description": "Código da cidade costeira"
+                }
+              ]
+            },
+            "description": "Retorna a previsão oceânica para a cidade informada para 1 dia."
+          },
+          "response": []
+        },
+        {
+          "name": "Previsão oceânica (até 6 dias)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cptec/v1/ondas/:cityCode/:days",
+              "host": ["{{baseUrl}}"],
+              "path": ["cptec", "v1", "ondas", ":cityCode", ":days"],
+              "variable": [
+                {
+                  "key": "cityCode",
+                  "value": "241",
+                  "description": "Código da cidade costeira"
+                },
+                {
+                  "key": "days",
+                  "value": "2",
+                  "description": "Quantidade de dias (1-6)"
+                }
+              ]
+            },
+            "description": "Retorna a previsão oceânica para a cidade informada para um período de até 6 dias."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "DDD",
+      "description": "Informações relacionadas a DDDs",
+      "item": [
+        {
+          "name": "Buscar informações por DDD",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ddd/v1/:ddd",
+              "host": ["{{baseUrl}}"],
+              "path": ["ddd", "v1", ":ddd"],
+              "variable": [
+                {
+                  "key": "ddd",
+                  "value": "11",
+                  "description": "Código DDD (2 dígitos)"
+                }
+              ]
+            },
+            "description": "Retorna estado e lista de cidades por DDD"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Feriados Nacionais",
+      "description": "Informações sobre feriados nacionais",
+      "item": [
+        {
+          "name": "Listar feriados por ano",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/feriados/v1/:ano",
+              "host": ["{{baseUrl}}"],
+              "path": ["feriados", "v1", ":ano"],
+              "variable": [
+                {
+                  "key": "ano",
+                  "value": "2024",
+                  "description": "Ano para calcular os feriados"
+                }
+              ]
+            },
+            "description": "Lista os feriados nacionais de determinado ano. Calcula os feriados móveis baseados na Páscoa e adiciona os feriados fixos."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "FIPE",
+      "description": "Informações sobre Preço Médio de Veículos fornecido pela FIPE",
+      "item": [
+        {
+          "name": "Listar tabelas de referência",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fipe/tabelas/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["fipe", "tabelas", "v1"]
+            },
+            "description": "Lista as tabelas de referência existentes."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar marcas por tipo de veículo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fipe/marcas/v1/:tipoVeiculo?tabela_referencia=",
+              "host": ["{{baseUrl}}"],
+              "path": ["fipe", "marcas", "v1", ":tipoVeiculo"],
+              "variable": [
+                {
+                  "key": "tipoVeiculo",
+                  "value": "carros",
+                  "description": "Tipo de veículo: caminhoes, carros ou motos"
+                }
+              ],
+              "query": [
+                {
+                  "key": "tabela_referencia",
+                  "value": "",
+                  "description": "Código da tabela fipe de referência (opcional)",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista as marcas de veículos referente ao tipo de veículo"
+          },
+          "response": []
+        },
+        {
+          "name": "Listar veículos por marca",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fipe/veiculos/v1/:tipoVeiculo/:codigoMarca?tabela_referencia=",
+              "host": ["{{baseUrl}}"],
+              "path": ["fipe", "veiculos", "v1", ":tipoVeiculo", ":codigoMarca"],
+              "variable": [
+                {
+                  "key": "tipoVeiculo",
+                  "value": "carros",
+                  "description": "Tipo de veículo: caminhoes, carros ou motos"
+                },
+                {
+                  "key": "codigoMarca",
+                  "value": "59",
+                  "description": "Código da marca do veículo"
+                }
+              ],
+              "query": [
+                {
+                  "key": "tabela_referencia",
+                  "value": "",
+                  "description": "Código da tabela fipe de referência (opcional)",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista os veículos de acordo com a marca e o tipo de veículo"
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar preço do veículo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fipe/preco/v1/:codigoFipe?tabela_referencia=",
+              "host": ["{{baseUrl}}"],
+              "path": ["fipe", "preco", "v1", ":codigoFipe"],
+              "variable": [
+                {
+                  "key": "codigoFipe",
+                  "value": "001004-9",
+                  "description": "Código FIPE do veículo"
+                }
+              ],
+              "query": [
+                {
+                  "key": "tabela_referencia",
+                  "value": "",
+                  "description": "Código da tabela fipe de referência (opcional)",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Consulta o preço do veículo segundo a tabela FIPE."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "IBGE",
+      "description": "Informações sobre estados provenientes do IBGE",
+      "item": [
+        {
+          "name": "Listar todos os estados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ibge/uf/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["ibge", "uf", "v1"]
+            },
+            "description": "Retorna informações de todos estados do Brasil"
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar estado por código/sigla",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ibge/uf/v1/:code",
+              "host": ["{{baseUrl}}"],
+              "path": ["ibge", "uf", "v1", ":code"],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "SP",
+                  "description": "Código ou sigla do estado"
+                }
+              ]
+            },
+            "description": "Busca as informações de um estado a partir da sigla ou código"
+          },
+          "response": []
+        },
+        {
+          "name": "Listar municípios por UF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ibge/municipios/v1/:siglaUF?providers=dados-abertos-br,gov,wikipedia",
+              "host": ["{{baseUrl}}"],
+              "path": ["ibge", "municipios", "v1", ":siglaUF"],
+              "variable": [
+                {
+                  "key": "siglaUF",
+                  "value": "SP",
+                  "description": "Sigla da unidade federativa"
+                }
+              ],
+              "query": [
+                {
+                  "key": "providers",
+                  "value": "dados-abertos-br,gov,wikipedia",
+                  "description": "Lista de provedores separados por vírgula"
+                }
+              ]
+            },
+            "description": "Retorna os municípios da unidade federativa"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ISBN",
+      "description": "Informações sobre livros publicados no Brasil",
+      "item": [
+        {
+          "name": "Buscar livro por ISBN",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/isbn/v1/:isbn?providers=",
+              "host": ["{{baseUrl}}"],
+              "path": ["isbn", "v1", ":isbn"],
+              "variable": [
+                {
+                  "key": "isbn",
+                  "value": "9788545702870",
+                  "description": "Código ISBN (10 ou 13 dígitos)"
+                }
+              ],
+              "query": [
+                {
+                  "key": "providers",
+                  "value": "",
+                  "description": "Lista de provedores: cbl, mercado-editorial, open-library, google-books",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Informações sobre o livro a partir do ISBN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "NCM",
+      "description": "Informações referentes a NCMs",
+      "item": [
+        {
+          "name": "Listar todos os NCMs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ncm/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["ncm", "v1"]
+            },
+            "description": "Retorna informações de todos os NCMs"
+          },
+          "response": []
+        },
+        {
+          "name": "Pesquisar NCM",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ncm/v1?search=xampu",
+              "host": ["{{baseUrl}}"],
+              "path": ["ncm", "v1"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "xampu",
+                  "description": "Termo de busca (código ou descrição)"
+                }
+              ]
+            },
+            "description": "Pesquisa por NCMs a partir de um código ou descrição."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar NCM por código",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ncm/v1/:code",
+              "host": ["{{baseUrl}}"],
+              "path": ["ncm", "v1", ":code"],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "3305.10.00",
+                  "description": "Código NCM"
+                }
+              ]
+            },
+            "description": "Busca as informações de um NCM a partir de um código"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "PIX",
+      "description": "Informações referentes ao PIX",
+      "item": [
+        {
+          "name": "Listar participantes do PIX",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pix/v1/participants",
+              "host": ["{{baseUrl}}"],
+              "path": ["pix", "v1", "participants"]
+            },
+            "description": "Retorna informações de todos os participantes do PIX no dia atual ou anterior"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "REGISTRO BR",
+      "description": "Avalia um domínio no registro.br",
+      "item": [
+        {
+          "name": "Avaliar status de domínio .br",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/registrobr/v1/:domain",
+              "host": ["{{baseUrl}}"],
+              "path": ["registrobr", "v1", ":domain"],
+              "variable": [
+                {
+                  "key": "domain",
+                  "value": "brasilapi.com.br",
+                  "description": "O domínio ou nome a ser avaliado"
+                }
+              ]
+            },
+            "description": "Avalia o status de um domínio .br"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "TAXAS",
+      "description": "Taxas de juros e índices oficiais",
+      "item": [
+        {
+          "name": "Listar todas as taxas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/taxas/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["taxas", "v1"]
+            },
+            "description": "Retorna as taxas de juros e alguns índices oficiais do Brasil"
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar taxa por sigla",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/taxas/v1/:sigla",
+              "host": ["{{baseUrl}}"],
+              "path": ["taxas", "v1", ":sigla"],
+              "variable": [
+                {
+                  "key": "sigla",
+                  "value": "CDI",
+                  "description": "Nome/sigla da taxa"
+                }
+              ]
+            },
+            "description": "Busca as informações de uma taxa a partir do seu nome/sigla"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Status code is 200\", function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "",
+          "pm.test(\"Response time is less than 5000ms\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});",
+          "",
+          "pm.test(\"Content-Type is application/json\", function () {",
+          "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+          "});"
+        ]
+      }
+    }
+  ]
+}

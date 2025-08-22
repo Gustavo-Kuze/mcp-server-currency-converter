@@ -1,0 +1,44 @@
+{
+  "name": "@conversor-moeda/mcp-deno",
+  "version": "1.0.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
+  "tasks": {
+    "dev:api": "deno run --allow-net --allow-env --watch src/server.ts",
+    "dev:mcp": "deno run --allow-net --allow-env --allow-read --allow-write --watch src/index.ts",
+    "start:api": "deno run --allow-net --allow-env src/server.ts",
+    "start:mcp": "deno run --allow-net --allow-env --allow-read --allow-write src/index.ts",
+    "check": "deno check src/**/*.ts",
+    "fmt": "deno fmt",
+    "lint": "deno lint"
+  },
+  "imports": {
+    "@hono/hono": "jsr:@hono/hono@^4.6.3",
+    "@hono/swagger-ui": "jsr:@hono/swagger-ui@^0.4.1",
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@^0.60.0",
+    "@modelcontextprotocol/sdk": "npm:@modelcontextprotocol/sdk@^1.17.3",
+    "zod": "npm:zod@^3.21.4"
+  },
+  "compilerOptions": {
+    "allowJs": true,
+    "lib": ["deno.window"],
+    "strict": true
+  },
+  "fmt": {
+    "useTabs": false,
+    "lineWidth": 100,
+    "indentWidth": 2,
+    "semiColons": true,
+    "singleQuote": false,
+    "proseWrap": "preserve",
+    "include": ["src/"]
+  },
+  "lint": {
+    "include": ["src/"],
+    "rules": {
+      "tags": ["recommended"]
+    }
+  }
+}

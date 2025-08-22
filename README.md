@@ -1,13 +1,15 @@
-# Conversor de Moedas MCP
+# Conversor de Moedas MCP - Deno Edition
 
 Um servidor MCP (Model Context Protocol) que fornece ferramentas de conversão de moedas e cotações usando a [Brasil API](https://brasilapi.com.br/), desenvolvido para integração com Claude AI e outros assistentes compatíveis.
+
+**🆕 Migrado para Deno com Hono Framework!**
 
 ## 🎯 Objetivo
 
 Este projeto permite que assistentes de IA consultem cotações históricas e realizem conversões de moedas em tempo real usando dados da Brasil API. O projeto oferece duas interfaces:
 
 - **MCP Server**: Para integração direta com Claude AI e outros assistentes
-- **API REST Express**: Para desenvolvimento e testes rápidos
+- **API REST Hono**: Para desenvolvimento e testes rápidos
 
 ## 🚀 Funcionalidades
 
@@ -32,42 +34,46 @@ curl --location 'https://brasilapi.com.br/api/cambio/v1/moedas'
 
 ## 📋 Requisitos
 
-- Node.js 18+ 
-- pnpm (recomendado) ou npm
-- TypeScript
+- **Deno 1.40+** 
+- Conexão com internet para acessar Brasil API
 
 ## 🛠️ Instalação
 
-1. **Clone o repositório:**
+1. **Instale o Deno:**
+```bash
+# macOS/Linux
+curl -fsSL https://deno.land/install.sh | sh
+
+# Windows (PowerShell)
+irm https://deno.land/install.ps1 | iex
+
+# Ou usando package managers
+# macOS com Homebrew
+brew install deno
+
+# Windows com Chocolatey  
+choco install deno
+
+# Ubuntu/Debian
+sudo snap install deno
+```
+
+2. **Clone o repositório:**
 ```bash
 git clone <repository-url>
-cd conversor-moeda-mcp
-```
-
-2. **Instale as dependências:**
-```bash
-pnpm install
-# ou
-npm install
-```
-
-3. **Compile o projeto:**
-```bash
-pnpm run build
-# ou  
-npm run build
+cd conversor-moeda-mcp-deno
 ```
 
 ## 🏃 Como Rodar Localmente
 
-### Opção 1: API Express (Recomendado para Desenvolvimento)
+### Opção 1: API Hono (Recomendado para Desenvolvimento)
 
 ```bash
-# Iniciar a API Express na porta 3000
-pnpm run dev:api
+# Iniciar a API Hono na porta 3000
+deno task dev:api
 
 # Ou em produção
-pnpm run start:api
+deno task start:api
 ```
 
 A API estará disponível em: `http://localhost:3000`
@@ -83,10 +89,10 @@ A API estará disponível em: `http://localhost:3000`
 
 ```bash
 # Iniciar o MCP Server
-pnpm run dev:mcp
+deno task dev:mcp
 
 # Ou em produção  
-pnpm run start:mcp
+deno task start:mcp
 ```
 
 ## 🔌 Como Conectar o MCP
@@ -102,9 +108,14 @@ pnpm run start:mcp
 {
   "mcpServers": {
     "conversor-moeda": {
-      "command": "node",
+      "command": "deno",
       "args": [
-        "C:\\caminho\\para\\conversor-moeda-mcp\\build\\index.js"
+        "run",
+        "--allow-net",
+        "--allow-env",
+        "--allow-read",
+        "--allow-write",
+        "/caminho/para/conversor-moeda-mcp-deno/src/index.ts"
       ],
       "env": {}
     }
@@ -113,7 +124,7 @@ pnpm run start:mcp
 ```
 
 3. **Substitua o caminho:**
-   - Altere `C:\\caminho\\para\\conversor-moeda-mcp\\build\\index.js` pelo caminho real do arquivo compilado
+   - Altere `/caminho/para/conversor-moeda-mcp-deno/src/index.ts` pelo caminho real do arquivo
    - Use barras duplas `\\` no Windows ou barras simples `/` no macOS/Linux
 
 4. **Reinicie o Claude Desktop**
@@ -126,7 +137,7 @@ Após reiniciar o Claude, você deve ver as ferramentas disponíveis:
 
 ## 📖 Exemplos de Uso
 
-### API Express (HTTP)
+### API Hono (HTTP)
 
 **Obter cotação do USD:**
 ```bash
@@ -169,28 +180,30 @@ Após conectar o MCP, você pode fazer perguntas como:
 │   ├── services/
 │   │   └── currency.ts      # Lógica de negócio
 │   ├── index.ts             # MCP Server
-│   └── server.ts            # API Express
+│   ├── server.ts            # API Hono
+│   └── swagger.ts           # Configuração OpenAPI
 ├── docs/
 │   ├── DEVELOPMENT.md       # Guia de desenvolvimento
 │   └── REFACTORING_SUMMARY.md
-├── build/                   # Código compilado
-└── package.json
+├── deno.json                # Configuração do Deno
+└── package.json             # Metadados do projeto
 ```
 
-## 🚀 Scripts Disponíveis
+## 🚀 Tasks Disponíveis
 
 ```bash
 # Desenvolvimento
-pnpm run dev:api      # API Express + Swagger em http://localhost:3000/api-docs
-pnpm run dev:mcp      # MCP Server + watch mode
+deno task dev:api      # API Hono + Swagger em http://localhost:3000/api-docs
+deno task dev:mcp      # MCP Server + watch mode
 
 # Produção  
-pnpm run start:api    # API Express + Swagger
-pnpm run start:mcp    # MCP Server
+deno task start:api    # API Hono + Swagger
+deno task start:mcp    # MCP Server
 
 # Utilidades
-pnpm run build        # Compilar TypeScript
-pnpm run test         # Executar testes
+deno task check        # Verificar tipos TypeScript
+deno task fmt          # Formatar código
+deno task lint         # Linter
 ```
 
 ## 📝 Formato das Datas
@@ -203,23 +216,34 @@ pnpm run test         # Executar testes
 
 ### MCP não aparece no Claude:
 1. Verifique se o caminho no `claude_desktop_config.json` está correto
-2. Confirme que `pnpm run build` foi executado
+2. Confirme que o Deno está instalado: `deno --version`
 3. Reinicie completamente o Claude Desktop
 4. Verifique logs de erro no console do Claude
 
-## 🚧 Roadmap
-
-- [ ] Adicionar ferramenta/endpoint para listar moedas suportadas
-
 ### API não responde:
 1. Confirme que a porta 3000 não está em uso
-2. Verifique se `pnpm run dev:api` não mostrou erros
+2. Verifique se `deno task dev:api` não mostrou erros
 3. Teste o health check: `curl http://localhost:3000/health`
 
 ### Cotação não encontrada:
 1. Verifique o formato da data (YYYY-MM-DD)
 2. Confirme que a data não é fim de semana/feriado
 3. Teste com datas recentes (dados mais confiáveis)
+
+## ✨ Vantagens da Migração para Deno
+
+- **Sem Node.js**: Runtime moderno e seguro por padrão
+- **TypeScript nativo**: Sem necessidade de compilação separada
+- **Fetch nativo**: Sem dependências para HTTP requests
+- **Hono Framework**: Mais rápido e leve que Express
+- **Permissões granulares**: Controle fino sobre acessos do sistema
+- **Imports modernos**: URLs e especificadores JSR/npm
+
+## 🚧 Roadmap
+
+- [ ] Adicionar ferramenta/endpoint para listar moedas suportadas
+- [ ] Implementar cache de cotações
+- [ ] Adicionar testes automatizados
 
 ## 🤝 Contribuições
 
@@ -237,6 +261,8 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 
 ## 🔗 Links Úteis
 
+- [Deno](https://deno.land/)
+- [Hono Framework](https://hono.dev/)
 - [Brasil API](https://brasilapi.com.br/)
 - [Model Context Protocol (MCP)](https://modelcontextprotocol.io/)
 - [Claude AI](https://claude.ai/)

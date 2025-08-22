@@ -52,6 +52,7 @@ async function brasilApiRequest<T>(path: string): Promise<T | null> {
   const BASE_URL = "https://brasilapi.com.br/api";
   const headers = {
     Accept: "application/json",
+    "User-Agent": "Deno-Brasil-API-MCP/1.0.0",
   };
 
   try {

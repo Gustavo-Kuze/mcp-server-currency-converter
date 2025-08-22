@@ -1,4 +1,4 @@
-// Manual OpenAPI specification instead of using swagger-jsdoc
+// Manual OpenAPI specification for Deno/Hono
 const swaggerSpec = {
   openapi: '3.0.0',
   info: {
@@ -59,7 +59,7 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
           },
           currency: {
             type: 'string',
-            description: 'Foreign currency code (e.g. USD, EUR, GBP)',
+            description: 'Currency code (e.g. USD, EUR, GBP)',
             example: 'USD',
             pattern: '^[A-Z]{3}$',
           },
@@ -73,110 +73,8 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
           direction: {
             type: 'string',
             enum: ['to_brl', 'from_brl'],
-            description: 'Conversion direction: to_brl (foreign currency → BRL) or from_brl (BRL → foreign currency)',
+            description: 'Conversion direction: "to_brl" converts foreign currency to BRL, "from_brl" converts BRL to foreign currency',
             example: 'to_brl',
-          },
-        },
-      },
-      ExchangeRateData: {
-        type: 'object',
-        properties: {
-          currency: {
-            type: 'string',
-            description: 'Currency code',
-            example: 'USD',
-          },
-          date: {
-            type: 'string',
-            format: 'date',
-            description: 'Date of the exchange rate',
-            example: '2024-01-15',
-          },
-          buyRate: {
-            type: 'number',
-            description: 'Buy rate (what banks pay when buying the currency from you)',
-            example: 4.8759,
-          },
-          sellRate: {
-            type: 'number',
-            description: 'Sell rate (what you pay when buying the currency from banks)',
-            example: 4.8765,
-          },
-          rateType: {
-            type: 'string',
-            description: 'Type of rate bulletin',
-            example: 'FECHAMENTO PTAX',
-          },
-          time: {
-            type: 'string',
-            description: 'Time when the rate was published',
-            example: '2024-01-15 13:38:08.191',
-          },
-          message: {
-            type: 'string',
-            description: 'Formatted message with all exchange rate details',
-          },
-        },
-      },
-      ConversionData: {
-        type: 'object',
-        properties: {
-          originalAmount: {
-            type: 'number',
-            description: 'Original amount to convert',
-            example: 100,
-          },
-          convertedAmount: {
-            type: 'number',
-            description: 'Converted amount result',
-            example: 487.65,
-          },
-          currency: {
-            type: 'string',
-            description: 'Currency code',
-            example: 'USD',
-          },
-          date: {
-            type: 'string',
-            format: 'date',
-            description: 'Date of the conversion rate',
-            example: '2024-01-15',
-          },
-          direction: {
-            type: 'string',
-            enum: ['to_brl', 'from_brl'],
-            description: 'Direction of conversion',
-            example: 'to_brl',
-          },
-          explanation: {
-            type: 'string',
-            description: 'Mathematical explanation of the conversion',
-            example: '100 USD × R$ 4.8765 (sell rate) = R$ 487.65',
-          },
-          rateDetails: {
-            type: 'object',
-            properties: {
-              buyRate: {
-                type: 'number',
-                example: 4.8759,
-              },
-              sellRate: {
-                type: 'number',
-                example: 4.8765,
-              },
-              rateType: {
-                type: 'string',
-                example: 'FECHAMENTO PTAX',
-              },
-              time: {
-                type: 'string',
-                example: '2024-01-15 13:38:08.191',
-              },
-            },
-          },
-          message: {
-            type: 'string',
-            description: 'Formatted message with all conversion details',
           },
         },
       },
@@ -188,10 +86,7 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
             example: true,
           },
           data: {
-            oneOf: [
-              { $ref: '#/components/schemas/ExchangeRateData' },
-              { $ref: '#/components/schemas/ConversionData' },
-            ],
+            type: 'object',
           },
         },
       },
@@ -204,8 +99,101 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
           },
           error: {
             type: 'string',
-            description: 'Error message',
+            description: 'Error message describing what went wrong',
             example: 'Invalid date format. Use YYYY-MM-DD format',
+          },
+        },
+      },
+      ExchangeRateData: {
+        type: 'object',
+        properties: {
+          currency: {
+            type: 'string',
+            example: 'USD',
+          },
+          date: {
+            type: 'string',
+            example: '2024-01-15',
+          },
+          buyRate: {
+            type: 'number',
+            description: 'Rate at which banks buy the foreign currency',
+            example: 4.9234,
+          },
+          sellRate: {
+            type: 'number',
+            description: 'Rate at which banks sell the foreign currency',
+            example: 4.9240,
+          },
+          rateType: {
+            type: 'string',
+            description: 'Type of rate bulletin',
+            example: 'FECHAMENTO PTAX',
+          },
+          time: {
+            type: 'string',
+            description: 'Time when the rate was recorded',
+            example: '2024-01-15 13:07:14.025',
+          },
+          message: {
+            type: 'string',
+            description: 'Human-readable explanation of the exchange rates',
+          },
+        },
+      },
+      ConversionData: {
+        type: 'object',
+        properties: {
+          originalAmount: {
+            type: 'number',
+            example: 100,
+          },
+          convertedAmount: {
+            type: 'number',
+            example: 492.40,
+          },
+          currency: {
+            type: 'string',
+            example: 'USD',
+          },
+          date: {
+            type: 'string',
+            example: '2024-01-15',
+          },
+          direction: {
+            type: 'string',
+            enum: ['to_brl', 'from_brl'],
+            example: 'to_brl',
+          },
+          explanation: {
+            type: 'string',
+            description: 'Mathematical explanation of the conversion',
+            example: '100 USD × R$ 4.9240 (sell rate) = R$ 492.40',
+          },
+          rateDetails: {
+            type: 'object',
+            properties: {
+              buyRate: {
+                type: 'number',
+                example: 4.9234,
+              },
+              sellRate: {
+                type: 'number',
+                example: 4.9240,
+              },
+              rateType: {
+                type: 'string',
+                example: 'FECHAMENTO PTAX',
+              },
+              time: {
+                type: 'string',
+                example: '2024-01-15 13:07:14.025',
+              },
+            },
+          },
+          message: {
+            type: 'string',
+            description: 'Human-readable explanation of the conversion',
           },
         },
       },
@@ -224,70 +212,64 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
       },
     },
   },
-  tags: [
-    {
-      name: 'Health',
-      description: 'Server health check',
-    },
-    {
-      name: 'Currency',
-      description: 'Currency exchange rates and conversions',
-    },
-  ],
   paths: {
     '/health': {
       get: {
-        summary: 'Health check endpoint',
-        description: 'Check if the API server is running and healthy',
         tags: ['Health'],
+        summary: 'Health check endpoint',
+        description: 'Check if the server is running properly',
         responses: {
           '200': {
-            description: 'Server is healthy and running',
+            description: 'Server is healthy',
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/HealthResponse'
+                  $ref: '#/components/schemas/HealthResponse',
                 },
-                example: {
-                  status: 'OK',
-                  message: 'Brasil API MCP Server is running'
-                }
-              }
-            }
-          }
-        }
-      }
+              },
+            },
+          },
+        },
+      },
     },
     '/api/get-exchange-rate-at-date': {
       post: {
-        summary: 'Get currency exchange rate at specific date',
-        description: 'Retrieve the exchange rate for a specific currency on a given date.\n\n**Rate Types:**\n- Prioritizes PTAX closing rates when available\n- Falls back to the last available rate for the day\n\n**Supported Currencies:** USD, EUR, GBP, JPY, CAD, AUD, and many others\n\n**Date Range:** Data available from 2020 onwards',
-        tags: ['Currency'],
+        tags: ['Currency Exchange'],
+        summary: 'Get exchange rate at specific date',
+        description: `
+Get the exchange rate for a specific currency on a given date.
+
+**Important Notes:**
+- Uses official data from Brazil's Central Bank
+- Prefers PTAX closing rates when available
+- Buy rate: what banks pay when buying foreign currency from you
+- Sell rate: what you pay when buying foreign currency from banks
+        `,
         requestBody: {
           required: true,
           content: {
             'application/json': {
               schema: {
-                $ref: '#/components/schemas/GetExchangeRateRequest'
+                $ref: '#/components/schemas/GetExchangeRateRequest',
               },
               examples: {
                 usd_example: {
                   summary: 'Get USD exchange rate',
                   value: {
                     currency: 'USD',
-                    date: '2024-01-15'
-                  }
+                    date: '2024-01-15',
+                  },
                 },
                 eur_example: {
                   summary: 'Get EUR exchange rate',
                   value: {
                     currency: 'EUR',
-                    date: '2024-01-15'
-                  }
-                }
-              }
-            }
-          }
+                    date: '2024-01-15',
+                  },
+                },
+              },
+            },
+          },
         },
         responses: {
           '200': {
@@ -301,95 +283,122 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
                       type: 'object',
                       properties: {
                         data: {
-                          $ref: '#/components/schemas/ExchangeRateData'
-                        }
-                      }
-                    }
-                  ]
+                          $ref: '#/components/schemas/ExchangeRateData',
+                        },
+                      },
+                    },
+                  ],
                 },
-                example: {
-                  success: true,
-                  data: {
-                    currency: 'USD',
-                    date: '2024-01-15',
-                    buyRate: 4.8759,
-                    sellRate: 4.8765,
-                    rateType: 'FECHAMENTO PTAX',
-                    time: '2024-01-15 13:38:08.191',
-                    message: 'Exchange rates for USD on 2024-01-15:\n• Buy rate (cotação compra): R$ 4.8759\n• Sell rate (cotação venda): R$ 4.8765\n• Rate type: FECHAMENTO PTAX\n• Time: 2024-01-15 13:38:08.191\n\nNote: Buy rate is what banks pay when buying USD from you.\nSell rate is what you pay when buying USD from banks.'
-                  }
-                }
-              }
-            }
+                examples: {
+                  success_response: {
+                    summary: 'Successful response',
+                    value: {
+                      success: true,
+                      data: {
+                        currency: 'USD',
+                        date: '2024-01-15',
+                        buyRate: 4.9234,
+                        sellRate: 4.9240,
+                        rateType: 'FECHAMENTO PTAX',
+                        time: '2024-01-15 13:07:14.025',
+                        message: 'Exchange rates for USD on 2024-01-15:\n• Buy rate (cotação compra): R$ 4.9234\n• Sell rate (cotação venda): R$ 4.9240\n• Rate type: FECHAMENTO PTAX\n• Time: 2024-01-15 13:07:14.025\n\nNote: Buy rate is what banks pay when buying USD from you.\nSell rate is what you pay when buying USD from banks.',
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
           '400': {
-            description: 'Invalid request parameters',
+            description: 'Bad request - invalid input',
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/ErrorResponse'
+                  $ref: '#/components/schemas/ErrorResponse',
                 },
                 examples: {
                   missing_fields: {
                     summary: 'Missing required fields',
                     value: {
                       success: false,
-                      error: 'Missing required fields: currency and date are required'
-                    }
+                      error: 'Missing required fields: currency and date are required',
+                    },
                   },
                   invalid_date: {
                     summary: 'Invalid date format',
                     value: {
                       success: false,
-                      error: 'Invalid date format. Use YYYY-MM-DD format'
-                    }
-                  }
-                }
-              }
-            }
+                      error: 'Invalid date format. Use YYYY-MM-DD format',
+                    },
+                  },
+                },
+              },
+            },
           },
           '404': {
             description: 'Exchange rate not found for the specified date/currency',
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/ErrorResponse'
+                  $ref: '#/components/schemas/ErrorResponse',
                 },
-                example: {
-                  success: false,
-                  error: 'Failed to retrieve exchange rate or no quotations available for this date'
-                }
-              }
-            }
+                examples: {
+                  not_found: {
+                    summary: 'Exchange rate not found',
+                    value: {
+                      success: false,
+                      error: 'Failed to retrieve exchange rate or no quotations available for this date',
+                    },
+                  },
+                },
+              },
+            },
           },
           '500': {
             description: 'Internal server error',
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/ErrorResponse'
+                  $ref: '#/components/schemas/ErrorResponse',
                 },
-                example: {
-                  success: false,
-                  error: 'Internal server error'
-                }
-              }
-            }
-          }
-        }
-      }
+                examples: {
+                  server_error: {
+                    summary: 'Server error',
+                    value: {
+                      success: false,
+                      error: 'Internal server error',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     },
     '/api/convert-currency-at-date': {
       post: {
-        summary: 'Convert currency amount at specific date',
-        description: 'Convert an amount between BRL and a foreign currency using historical exchange rates.\n\n**Conversion Logic:**\n- `to_brl`: Uses sell rate (what you pay when buying BRL)\n- `from_brl`: Uses buy rate (what banks pay when buying foreign currency)\n\n**Rate Types:**\n- Prioritizes PTAX closing rates when available\n- Falls back to the last available rate for the day\n\n**Supported Currencies:** USD, EUR, GBP, JPY, CAD, AUD, and many others',
-        tags: ['Currency'],
+        tags: ['Currency Exchange'],
+        summary: 'Convert currency at specific date',
+        description: `
+Convert an amount between BRL and a foreign currency on a given date.
+
+**Conversion Logic:**
+- **to_brl**: Foreign currency → BRL (uses sell rate)
+- **from_brl**: BRL → Foreign currency (uses buy rate)
+
+**Rate Usage:**
+- Buy rate: Used when converting BRL to foreign currency
+- Sell rate: Used when converting foreign currency to BRL
+
+This reflects real-world banking practices where you get different rates depending on the direction of conversion.
+        `,
         requestBody: {
           required: true,
           content: {
             'application/json': {
               schema: {
-                $ref: '#/components/schemas/ConvertCurrencyRequest'
+                $ref: '#/components/schemas/ConvertCurrencyRequest',
               },
               examples: {
                 usd_to_brl: {
@@ -398,8 +407,8 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
                     amount: 100,
                     currency: 'USD',
                     date: '2024-01-15',
-                    direction: 'to_brl'
-                  }
+                    direction: 'to_brl',
+                  },
                 },
                 brl_to_usd: {
                   summary: 'Convert BRL to USD',
@@ -407,12 +416,12 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
                     amount: 500,
                     currency: 'USD',
                     date: '2024-01-15',
-                    direction: 'from_brl'
-                  }
-                }
-              }
-            }
-          }
+                    direction: 'from_brl',
+                  },
+                },
+              },
+            },
+          },
         },
         responses: {
           '200': {
@@ -426,98 +435,126 @@ This API offers the same functionality as the MCP tools for AI assistants, allow
                       type: 'object',
                       properties: {
                         data: {
-                          $ref: '#/components/schemas/ConversionData'
-                        }
-                      }
-                    }
-                  ]
-                },
-                example: {
-                  success: true,
-                  data: {
-                    originalAmount: 100,
-                    convertedAmount: 487.65,
-                    currency: 'USD',
-                    date: '2024-01-15',
-                    direction: 'to_brl',
-                    explanation: '100 USD × R$ 4.8765 (sell rate) = R$ 487.65',
-                    rateDetails: {
-                      buyRate: 4.8759,
-                      sellRate: 4.8765,
-                      rateType: 'FECHAMENTO PTAX',
-                      time: '2024-01-15 13:38:08.191'
+                          $ref: '#/components/schemas/ConversionData',
+                        },
+                      },
                     },
-                    message: 'Currency conversion for 2024-01-15:\n\n100 USD × R$ 4.8765 (sell rate) = R$ 487.65\n\nRate details:\n• Buy rate: R$ 4.8759\n• Sell rate: R$ 4.8765\n• Rate type: FECHAMENTO PTAX\n• Time: 2024-01-15 13:38:08.191\n\nNote: Buy rate is used when converting BRL to USD.\nSell rate is used when converting USD to BRL.'
-                  }
-                }
-              }
-            }
+                  ],
+                },
+                examples: {
+                  to_brl_response: {
+                    summary: 'USD to BRL conversion',
+                    value: {
+                      success: true,
+                      data: {
+                        originalAmount: 100,
+                        convertedAmount: 492.40,
+                        currency: 'USD',
+                        date: '2024-01-15',
+                        direction: 'to_brl',
+                        explanation: '100 USD × R$ 4.9240 (sell rate) = R$ 492.40',
+                        rateDetails: {
+                          buyRate: 4.9234,
+                          sellRate: 4.9240,
+                          rateType: 'FECHAMENTO PTAX',
+                          time: '2024-01-15 13:07:14.025',
+                        },
+                        message: 'Currency conversion for 2024-01-15:\n\n100 USD × R$ 4.9240 (sell rate) = R$ 492.40\n\nRate details:\n• Buy rate: R$ 4.9234\n• Sell rate: R$ 4.9240\n• Rate type: FECHAMENTO PTAX\n• Time: 2024-01-15 13:07:14.025\n\nNote: Buy rate is used when converting BRL to USD.\nSell rate is used when converting USD to BRL.',
+                      },
+                    },
+                  },
+                  from_brl_response: {
+                    summary: 'BRL to USD conversion',
+                    value: {
+                      success: true,
+                      data: {
+                        originalAmount: 500,
+                        convertedAmount: 101.5544,
+                        currency: 'USD',
+                        date: '2024-01-15',
+                        direction: 'from_brl',
+                        explanation: 'R$ 500 ÷ R$ 4.9234 (buy rate) = 101.5544 USD',
+                        rateDetails: {
+                          buyRate: 4.9234,
+                          sellRate: 4.9240,
+                          rateType: 'FECHAMENTO PTAX',
+                          time: '2024-01-15 13:07:14.025',
+                        },
+                        message: 'Currency conversion for 2024-01-15:\n\nR$ 500 ÷ R$ 4.9234 (buy rate) = 101.5544 USD\n\nRate details:\n• Buy rate: R$ 4.9234\n• Sell rate: R$ 4.9240\n• Rate type: FECHAMENTO PTAX\n• Time: 2024-01-15 13:07:14.025\n\nNote: Buy rate is used when converting BRL to USD.\nSell rate is used when converting USD to BRL.',
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
           '400': {
-            description: 'Invalid request parameters',
+            description: 'Bad request - invalid input',
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/ErrorResponse'
+                  $ref: '#/components/schemas/ErrorResponse',
                 },
                 examples: {
                   missing_fields: {
                     summary: 'Missing required fields',
                     value: {
                       success: false,
-                      error: 'Missing required fields: amount, currency, date, and direction are required'
-                    }
+                      error: 'Missing required fields: amount, currency, date, and direction are required',
+                    },
                   },
                   invalid_amount: {
                     summary: 'Invalid amount',
                     value: {
                       success: false,
-                      error: 'Amount must be greater than 0'
-                    }
+                      error: 'Amount must be greater than 0',
+                    },
                   },
                   invalid_direction: {
                     summary: 'Invalid direction',
                     value: {
                       success: false,
-                      error: 'Invalid direction. Must be \'to_brl\' or \'from_brl\''
-                    }
-                  }
-                }
-              }
-            }
+                      error: 'Invalid direction. Must be \'to_brl\' or \'from_brl\'',
+                    },
+                  },
+                },
+              },
+            },
           },
           '404': {
-            description: 'Exchange rate not found for conversion',
+            description: 'Exchange rate not found for the specified date/currency',
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/ErrorResponse'
+                  $ref: '#/components/schemas/ErrorResponse',
                 },
-                example: {
-                  success: false,
-                  error: 'Failed to retrieve exchange rate or no quotations available for this date'
-                }
-              }
-            }
+              },
+            },
           },
           '500': {
             description: 'Internal server error',
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/ErrorResponse'
+                  $ref: '#/components/schemas/ErrorResponse',
                 },
-                example: {
-                  success: false,
-                  error: 'Internal server error'
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  tags: [
+    {
+      name: 'Health',
+      description: 'Health check endpoints',
+    },
+    {
+      name: 'Currency Exchange',
+      description: 'Currency exchange rate and conversion endpoints',
+    },
+  ],
 };
 
 export default swaggerSpec;

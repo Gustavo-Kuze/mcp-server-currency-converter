@@ -1,121 +1,123 @@
-import express from "express";
-import swaggerUi from "swagger-ui-express";
-import swaggerSpec from "./swagger.js";
-import { getExchangeRateAtDate, convertCurrencyAtDate } from "./services/currency.js";
+import { Hono } from "@hono/hono";
+import { swaggerUI } from "@hono/swagger-ui";
+import { cors } from "@hono/hono/cors";
+import { logger } from "@hono/hono/logger";
+import { prettyJSON } from "@hono/hono/pretty-json";
+import swaggerSpec from "./swagger.ts";
+import { getExchangeRateAtDate, convertCurrencyAtDate } from "./services/currency.ts";
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+const app = new Hono();
 
 // Middleware
-app.use(express.json());
+app.use("*", cors());
+app.use("*", logger());
+app.use("*", prettyJSON());
 
 // Swagger Documentation
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'Brasil API MCP - Currency Converter API',
-  swaggerOptions: {
-    persistAuthorization: true,
-  },
-}));
+app.get("/api-docs", swaggerUI({ url: "/swagger.json" }));
 
 // Swagger JSON endpoint
-app.get('/swagger.json', (req, res) => {
-  res.setHeader('Content-Type', 'application/json');
-  res.send(swaggerSpec);
+app.get("/swagger.json", (c) => {
+  return c.json(swaggerSpec);
 });
 
 // Health check endpoint
-app.get("/health", (req, res) => {
-  res.json({ status: "OK", message: "Brasil API MCP Server is running" });
+app.get("/health", (c) => {
+  return c.json({ 
+    status: "OK", 
+    message: "Brasil API MCP Server is running" 
+  });
 });
 
 // Get exchange rate at specific date
-app.post("/api/get-exchange-rate-at-date", async (req, res) => {
+app.post("/api/get-exchange-rate-at-date", async (c) => {
   try {
-    const { currency, date } = req.body;
+    const body = await c.req.json();
+    const { currency, date } = body;
 
     // Validate input
     if (!currency || !date) {
-      return res.status(400).json({
+      return c.json({
         success: false,
         error: "Missing required fields: currency and date are required"
-      });
+      }, 400);
     }
 
     if (typeof currency !== "string" || typeof date !== "string") {
-      return res.status(400).json({
+      return c.json({
         success: false,
         error: "Invalid field types: currency and date must be strings"
-      });
+      }, 400);
     }
 
     // Date validation (basic YYYY-MM-DD format check)
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     if (!dateRegex.test(date)) {
-      return res.status(400).json({
+      return c.json({
         success: false,
         error: "Invalid date format. Use YYYY-MM-DD format"
-      });
+      }, 400);
     }
 
     const result = await getExchangeRateAtDate(currency.toUpperCase(), date);
     
     if (!result.success) {
-      return res.status(404).json(result);
+      return c.json(result, 404);
     }
 
-    res.json(result);
+    return c.json(result);
   } catch (error) {
     console.error("Error in get-exchange-rate-at-date:", error);
-    res.status(500).json({
+    return c.json({
       success: false,
       error: "Internal server error"
-    });
+    }, 500);
   }
 });
 
 // Convert currency at specific date
-app.post("/api/convert-currency-at-date", async (req, res) => {
+app.post("/api/convert-currency-at-date", async (c) => {
   try {
-    const { amount, currency, date, direction } = req.body;
+    const body = await c.req.json();
+    const { amount, currency, date, direction } = body;
 
     // Validate input
     if (amount === undefined || !currency || !date || !direction) {
-      return res.status(400).json({
+      return c.json({
         success: false,
         error: "Missing required fields: amount, currency, date, and direction are required"
-      });
+      }, 400);
     }
 
     if (typeof amount !== "number" || typeof currency !== "string" || typeof date !== "string" || typeof direction !== "string") {
-      return res.status(400).json({
+      return c.json({
         success: false,
         error: "Invalid field types: amount must be number, currency, date, and direction must be strings"
-      });
+      }, 400);
     }
 
     if (amount <= 0) {
-      return res.status(400).json({
+      return c.json({
         success: false,
         error: "Amount must be greater than 0"
-      });
+      }, 400);
     }
 
     // Date validation (basic YYYY-MM-DD format check)
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     if (!dateRegex.test(date)) {
-      return res.status(400).json({
+      return c.json({
         success: false,
         error: "Invalid date format. Use YYYY-MM-DD format"
-      });
+      }, 400);
     }
 
     // Direction validation
     if (direction !== "to_brl" && direction !== "from_brl") {
-      return res.status(400).json({
+      return c.json({
         success: false,
         error: "Invalid direction. Must be 'to_brl' or 'from_brl'"
-      });
+      }, 400);
     }
 
     const result = await convertCurrencyAtDate(
@@ -126,40 +128,42 @@ app.post("/api/convert-currency-at-date", async (req, res) => {
     );
     
     if (!result.success) {
-      return res.status(404).json(result);
+      return c.json(result, 404);
     }
 
-    res.json(result);
+    return c.json(result);
   } catch (error) {
     console.error("Error in convert-currency-at-date:", error);
-    res.status(500).json({
+    return c.json({
       success: false,
       error: "Internal server error"
-    });
+    }, 500);
   }
 });
 
 // 404 handler
-app.use((req, res) => {
-  res.status(404).json({
+app.notFound((c) => {
+  return c.json({
     success: false,
     error: "Endpoint not found"
-  });
+  }, 404);
 });
 
 // Error handler
-app.use((error: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+app.onError((error, c) => {
   console.error("Unhandled error:", error);
-  res.status(500).json({
+  return c.json({
     success: false,
     error: "Internal server error"
-  });
+  }, 500);
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Brasil API MCP Server running on port ${PORT}`);
-  console.log(`📖 Health check: http://localhost:${PORT}/health`);
-  console.log(`📚 Swagger docs: http://localhost:${PORT}/api-docs`);
-  console.log(`💱 Get exchange rate: POST http://localhost:${PORT}/api/get-exchange-rate-at-date`);
-  console.log(`🔄 Convert currency: POST http://localhost:${PORT}/api/convert-currency-at-date`);
-});
+const PORT = Number(Deno.env.get("PORT")) || 3000;
+
+console.log(`🚀 Brasil API MCP Server running on port ${PORT}`);
+console.log(`📖 Health check: http://localhost:${PORT}/health`);
+console.log(`📚 Swagger docs: http://localhost:${PORT}/api-docs`);
+console.log(`💱 Get exchange rate: POST http://localhost:${PORT}/api/get-exchange-rate-at-date`);
+console.log(`🔄 Convert currency: POST http://localhost:${PORT}/api/convert-currency-at-date`);
+
+Deno.serve({ port: PORT }, app.fetch);

@@ -1,7 +1,7 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.ts";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.ts";
 import { z } from "zod";
-import { getExchangeRateAtDate, convertCurrencyAtDate } from "./services/currency.js";
+import { getExchangeRateAtDate, convertCurrencyAtDate } from "./services/currency.ts";
 
 // Create server instance
 const server = new McpServer({

@@ -1,7 +1,7 @@
 {
   "name": "conversor-moeda-mcp-deno",
   "version": "1.0.0",
-  "description": "Currency converter MCP server for Deno using Brasil API",
+  "description": "Currency converter MCP server using Brasil API",
   "keywords": ["deno", "mcp", "currency", "brasil-api", "hono"],
   "author": "",
   "license": "ISC",

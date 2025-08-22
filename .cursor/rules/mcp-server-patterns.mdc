@@ -1,0 +1,55 @@
+---
+globs: src/index.ts,**/mcp/**
+---
+
+# MCP Server Patterns
+
+## Server Setup
+- Use `@modelcontextprotocol/sdk` for MCP functionality
+- Create server instance with proper name and version from package.json
+- Use `StdioServerTransport` for communication
+
+## Tool Definition Pattern
+```typescript
+server.tool(
+  "tool_name",
+  "Description of what the tool does",
+  {
+    param1: z.string().describe("Parameter description"),
+    param2: z.number().describe("Parameter description"),
+  },
+  async ({ param1, param2 }) => {
+    const result = await serviceFunction(param1, param2);
+    
+    if (!result.success) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: result.error || "Operation failed",
+          },
+        ],
+      };
+    }
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: result.data!.message,
+        },
+      ],
+    };
+  }
+);
+```
+
+## Schema Validation
+- Use Zod for parameter validation and type safety
+- Include descriptive `.describe()` calls for all parameters
+- Handle validation errors gracefully
+
+## Response Format
+- Always return content array with text objects
+- Use the message field from service layer for user-facing text
+- Handle both success and error cases consistently

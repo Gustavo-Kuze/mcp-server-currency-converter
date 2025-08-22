@@ -1,0 +1,32 @@
+---
+globs: package.json,*.lock,**/scripts/**
+---
+
+# Package Management
+
+## Preferred Package Manager
+- Use **bun** as the package manager for this project
+- Commands should use `bun run` instead of `npm run` or `pnpm run`
+- Example: `bun run dev:api`, `bun run build`
+
+## Available Scripts
+- `bun run build`: Compile TypeScript to build directory
+- `bun run dev:api`: Start Express API with live reload
+- `bun run dev:mcp`: Start MCP server with live reload
+- `bun run start:api`: Start production Express API
+- `bun run start:mcp`: Start production MCP server
+
+## Dependencies
+- Keep dependencies minimal and focused
+- Prefer native Node.js APIs when possible
+- Use TypeScript types packages in devDependencies
+
+## Module Resolution
+- Project uses `"type": "module"` for ESM
+- TypeScript configured with `"module": "Node16"` and `"moduleResolution": "Node16"`
+- Include `.js` extensions in import statements for proper ESM resolution
+
+## Build Configuration
+- Output directory: `./build/`
+- Source directory: `./src/`
+- Include only `build` directory in package files for distribution

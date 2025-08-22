@@ -1,0 +1,36 @@
+---
+globs: *.ts,*.tsx
+---
+
+# TypeScript Conventions
+
+## Module System
+- Use ESM imports/exports: `import { ... } from "..."` and `export { ... }`
+- Include `.js` extension in import paths for compiled output compatibility
+- Example: `import { getExchangeRateAtDate } from "./services/currency.js"`
+
+## Type Definitions
+- Define interfaces for API responses and data structures
+- Use strict typing for all function parameters and return values
+- Prefer `interface` over `type` for object shapes
+
+## Error Handling
+- Return result objects with `success: boolean` and optional `data` or `error` fields
+- Example pattern:
+```typescript
+interface Result<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+}
+```
+
+## Async Functions
+- Always use `async/await` syntax for asynchronous operations
+- Handle errors explicitly with try/catch blocks
+- Return consistent error response format
+
+## Code Organization
+- Group related types and interfaces at the top of files
+- Export functions that will be used by other modules
+- Use descriptive parameter names and JSDoc comments for complex functions

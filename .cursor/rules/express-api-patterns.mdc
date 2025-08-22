@@ -1,0 +1,51 @@
+---
+globs: src/server.ts,**/api/**,**/routes/**
+---
+
+# Express API Patterns
+
+## Request Validation
+- Always validate request body parameters explicitly
+- Check for required fields and proper types
+- Use regex validation for date formats: `/^\d{4}-\d{2}-\d{2}$/`
+- Return 400 status for validation errors with descriptive messages
+
+## Error Response Format
+```typescript
+{
+  success: false,
+  error: "Descriptive error message"
+}
+```
+
+## Success Response Format
+```typescript
+{
+  success: true,
+  data: {
+    // response data
+  }
+}
+```
+
+## Status Code Guidelines
+- 200: Successful operation
+- 400: Bad request (validation errors)
+- 404: Resource not found (no data for date/currency)
+- 500: Internal server error
+
+## Middleware Setup
+- Use `express.json()` for JSON body parsing
+- Include error handling middleware
+- Add 404 handler for undefined routes
+
+## Swagger Documentation
+- Use `swagger-jsdoc` and `swagger-ui-express`
+- Serve documentation at `/api-docs`
+- Provide JSON specification at `/swagger.json`
+- Include proper OpenAPI annotations
+
+## Input Sanitization
+- Convert currency codes to uppercase: `currency.toUpperCase()`
+- Validate numeric inputs are greater than 0
+- Sanitize and validate date formats

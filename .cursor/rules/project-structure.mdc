@@ -1,0 +1,39 @@
+---
+alwaysApply: true
+---
+
+# Brasil API MCP Project Structure
+
+This is a TypeScript-based Model Context Protocol (MCP) server for currency conversion and exchange rates using Brasil API.
+
+## Main Entry Points
+
+- **[src/index.ts](mdc:src/index.ts)**: MCP Server implementation with tools for currency exchange
+- **[src/server.ts](mdc:src/server.ts)**: Express REST API server with Swagger documentation
+- **[src/services/currency.ts](mdc:src/services/currency.ts)**: Core business logic for Brasil API integration
+
+## Key Architecture Features
+
+- **Dual Interface**: Both MCP server and REST API for different use cases
+- **ESM Modules**: Uses `"type": "module"` in package.json with Node16 module resolution
+- **TypeScript Configuration**: Targets ES2022 with strict type checking
+- **Build Output**: Compiled JavaScript goes to `./build/` directory
+
+## Available Tools (MCP)
+
+1. `get_exchange_rate_at_date`: Get currency exchange rates for specific dates
+2. `convert_currency_at_date`: Convert amounts between BRL and foreign currencies
+
+## API Endpoints
+
+- `POST /api/get-exchange-rate-at-date`: Get exchange rates
+- `POST /api/convert-currency-at-date`: Convert currencies
+- `GET /health`: Health check
+- `GET /api-docs`: Swagger documentation
+- `GET /swagger.json`: OpenAPI specification
+
+## Development Commands
+
+- `bun run dev:api`: Start Express API server
+- `bun run dev:mcp`: Start MCP server
+- `bun run build`: Compile TypeScript
